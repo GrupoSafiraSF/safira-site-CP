@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#26358C">
+    <title>Crédito pessoal para aposentados e pensionistas do INSS | Crédito Safira</title>
+    <meta name="description" content="Consulte se você tem crédito pessoal disponível para aposentados e pensionistas do INSS.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <button class="brand" type="button" data-action="restart" aria-label="Voltar ao início">
+            <span class="brand-mark">S</span>Grupo Safira
+        </button>
+    </header>
+
+    <main>
+        <section class="passo" data-screen="start">
+            <h1 class="title">Você está sem margem? <em>O seu crédito não precisa acabar junto.</em></h1>
+            <p class="eyebrow">Crédito pessoal para aposentados e pensionistas do INSS</p>
+            <p class="description">Consulte o que está disponível para o seu perfil.</p>
+            <div class="benefits">
+                <div class="benefit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6z" />
+                        <path d="M8.5 12l2.5 2.5 4.5-5" />
+                    </svg>
+                    <span>Nome negativado<br>não impede</span>
+                </div>
+                <div class="benefit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+                        <circle cx="12" cy="12" r="2.6" />
+                    </svg>
+                    <span>Sem desconto<br>no benefício</span>
+                </div>
+                <div class="benefit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 6v6l4 2" />
+                    </svg>
+                    <span>Dinheiro em<br>até 24h</span>
+                </div>
+                <div class="benefit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3.5" y="5" width="17" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3.5 10.5h17" />
+                    </svg>
+                    <span>Até 45 dias para<br>a 1ª parcela</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="button button-primary" type="button" data-action="start">Simular meu crédito <span
+                        aria-hidden="true">→</span></button>
+            </div>
+            <p class="trust">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 3l8 3v6c0 4.5-3.3 7.8-8 9-4.7-1.2-8-4.5-8-9V6z" />
+                </svg>
+                Consulta segura e sem compromisso
+            </p>
+        </section>
+
+        <section class="passo" data-screen="inss" hidden>
+            <div class="progress" data-progress="1"></div>
+            <div class="step-icon" data-icon="person"></div>
+            <h2 class="title">Você é aposentado ou pensionista do INSS?</h2>
+            <p class="description">Esta consulta é exclusiva para quem recebe benefício do INSS.</p>
+            <div class="actions">
+                <button class="button button-primary" type="button" data-answer="inss" data-option="yes">Sim</button>
+                <button class="button button-secondary" type="button" data-answer="inss" data-option="no">Não</button>
+            </div>
+            <button class="back" type="button" data-action="back">← Voltar</button>
+        </section>
+
+        <section class="passo" data-screen="benefit" hidden>
+            <div class="progress" data-progress="2"></div>
+            <div class="step-icon" data-icon="document"></div>
+            <h2 class="title">Qual benefício você recebe do INSS?</h2>
+            <p class="description">Toque na opção que combina com você.</p>
+            <div class="actions">
+                <button class="card" type="button" data-answer="benefit" data-option="age"><b>Aposentadoria por
+                        idade</b><small>Me aposentei pela idade, inclusive rural</small></button>
+                <button class="card" type="button" data-answer="benefit" data-option="time"><b>Aposentadoria por tempo
+                        de contribuição</b><small>Me aposentei pelos anos de trabalho</small></button>
+                <button class="card" type="button" data-answer="benefit" data-option="invalid"><b>Aposentadoria por
+                        invalidez</b><small>Me aposentei por incapacidade</small></button>
+                <button class="card" type="button" data-answer="benefit" data-option="pension"><b>Pensão por
+                        morte</b><small>Recebo pensão de familiar falecido</small></button>
+                <button class="card" type="button" data-answer="benefit"
+                    data-option="bpc"><b>BPC/LOAS</b><small>Benefício assistencial do INSS</small></button>
+                <button class="card muted" type="button" data-answer="benefit" data-option="other"><b>Outro
+                        benefício</b><small>Ex.: auxílio-doença ou auxílio-acidente</small></button>
+            </div>
+            <button class="back" type="button" data-action="back">← Voltar</button>
+        </section>
+
+        <section class="passo" data-screen="details" hidden>
+            <div class="progress" data-progress="3"></div>
+            <div class="step-icon" data-icon="document"></div>
+            <h2 class="title">Para consultar suas condições, informe seus dados</h2>
+            <p class="description">A consulta é gratuita. Não pedimos senha ou pagamento.</p>
+            <div class="form">
+                <label class="label" for="cpf">CPF</label>
+                <input class="input cpf-phone" id="cpf" type="text" inputmode="numeric" maxlength="14"
+                    placeholder="000.000.000-00" autocomplete="off">
+                <label class="label" for="phone">Celular com DDD</label>
+                <input class="input cpf-phone" id="phone" type="tel" inputmode="numeric" maxlength="15"
+                    placeholder="(00) 00000-0000" autocomplete="tel-national">
+                <p class="error" id="formError" role="alert" hidden></p>
+                <label class="consent">
+                    <input id="consent" type="checkbox">
+                    <span>Autorizo a consulta das condições de crédito disponíveis para o meu CPF e o contato por
+                        WhatsApp ou telefone.</span>
+                </label>
+                <button class="button button-primary" type="button" data-action="consult">Consultar minhas
+                    condições</button>
+            </div>
+            <button class="back" type="button" data-action="back">← Voltar</button>
+        </section>
+
+        <section class="passo" data-screen="loading" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+            <h2 class="title" aria-live="polite">Estamos consultando as condições para o seu CPF</h2>
+            <p class="description">Leva alguns segundos. Não feche esta tela.</p>
+        </section>
+
+        <section class="passo" data-screen="approved" hidden>
+            <div class="step-icon success-icon" data-icon="check"></div>
+            <h2 class="title-finish">Boa notícia! Você foi <em>pré-aprovado</em> para simulação.</h2>
+            <p class="description">Fale com nossa equipe pelo WhatsApp para conhecer as condições disponíveis.</p>
+            <ul class="summary" id="summary"></ul>
+            <div class="actions">
+                <a class="button button-primary" href="https://wa.me/5511999999999" target="_blank" rel="noopener"
+                    id="whatsapp">Falar no WhatsApp →</a>
+            </div>
+            <p class="trust">A pré-aprovação está sujeita à análise e não representa contratação.</p>
+            <button class="back" type="button" data-action="back">← Voltar</button>
+        </section>
+
+        <section class="passo" data-screen="not-approved" hidden>
+            <h2 class="title">Ainda não encontramos uma oferta para este CPF.</h2>
+            <p class="description">As condições mudam com frequência. Você pode consultar novamente mais tarde.</p>
+            <div class="actions">
+                <button class="button button-primary" type="button" data-action="restart">Nova consulta</button>
+            </div>
+        </section>
+
+        <section class="passo" data-screen="out-inss" hidden>
+            <div class="step-icon error-icon" data-icon="x"></div>
+            <h2 class="title">Esta simulação é exclusiva para o INSS</h2>
+            <p class="description">O Crédito Safira oferece atendimento somente para aposentados e pensionistas do INSS
+                nesta página.</p>
+            <div class="actions">
+                <button class="button button-primary" type="button" data-action="restart">Voltar ao início</button>
+            </div>
+        </section>
+
+        <section class="passo" data-screen="other-benefit" hidden>
+            <div class="step-icon" data-icon="alert"></div>
+            <h2 class="title">Seu benefício ainda não tem linha disponível</h2>
+            <p class="description">No momento não temos uma linha de crédito para este tipo de benefício.</p>
+            <button class="back" type="button" data-action="back">← Voltar</button>
+        </section>
+    </main>
+
+    <section class="faq-section">
+        <div class="faq-inner">
+            <h2>Perguntas frequentes</h2>
+            <div class="faq">
+                <details>
+                    <summary>Quem pode solicitar o crédito pessoal?</summary>
+                    <p>Aposentados e pensionistas do INSS com benefício ativo podem fazer a consulta.</p>
+                </details>
+                <details>
+                    <summary>O nome negativado impede a consulta?</summary>
+                    <p>Não. Pessoas com nome negativado podem consultar as condições disponíveis.</p>
+                </details>
+                <details>
+                    <summary>Há desconto no benefício?</summary>
+                    <p>Esta linha é apresentada como crédito pessoal sem desconto em folha ou no benefício.</p>
+                </details>
+                <details>
+                    <summary>Em quanto tempo o dinheiro pode cair?</summary>
+                    <p>Quando aprovado, o prazo indicado é de até 24 horas após a conclusão da contratação.</p>
+                </details>
+                <details>
+                    <summary>A consulta garante a aprovação?</summary>
+                    <p>Não. A consulta apenas verifica possíveis condições. Toda contratação depende da análise e das
+                        regras da instituição responsável.</p>
+                </details>
+            </div>
+            <div class="warning"><b>Cuidado com golpes</b>Nunca faça depósito, transferência ou Pix para liberar
+                crédito. Instituições sérias não solicitam pagamento antecipado.</div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Crédito Safira atua como plataforma informativa e não concede crédito diretamente.</p>
+        <p>A aprovação está sujeita à análise da instituição financeira parceira. Antes de contratar, confira taxas,
+            CET, parcelas e prazos por escrito.</p>
+    </footer>
+
+    <script src="./src/js/script.js" defer></script>
+</body>
+
+</html>
