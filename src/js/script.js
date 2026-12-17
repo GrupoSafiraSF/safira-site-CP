@@ -18,11 +18,50 @@
         .then(data => {
             if (data && data.whatsappNumber) {
                 whatsappNumber = String(data.whatsappNumber).replace(/\D/g, "");
+                refreshWhatsAppLinks();
             }
         })
         .catch(() => {});
 
     function $(selector) { return document.querySelector(selector); }
+
+    function setWhatsAppLink(selector, message) {
+        const link = $(selector);
+        if (!link) return;
+        link.dataset.whatsappMessage = message;
+        refreshWhatsAppLinks();
+    }
+
+    function refreshWhatsAppLinks() {
+        document.querySelectorAll(".whatsapp-link[data-whatsapp-message]").forEach(link => {
+            link.href = "https://wa.me/" + whatsappNumber + "?text=" +
+                encodeURIComponent(link.dataset.whatsappMessage);
+        });
+    }
+
+    function configureWhatsAppLinks() {
+        const protocolMessage = " Protocolo " + state.protocol + ".";
+        setWhatsAppLink(
+            "#whatsapp-help",
+            "Olá! Preciso de ajuda para preencher a consulta no site Crédito Safira." + protocolMessage
+        );
+        setWhatsAppLink(
+            "#consultationErrorWhatsapp",
+            "Olá! Tive um problema ao consultar minhas condições no site Crédito Safira." + protocolMessage
+        );
+        setWhatsAppLink(
+            "#notApprovedWhatsapp",
+            "Olá! Fiz uma consulta no site Crédito Safira e gostaria de orientação." + protocolMessage
+        );
+        setWhatsAppLink(
+            "#outInssWhatsapp",
+            "Olá! Recebo outro tipo de benefício e gostaria de saber se há opções." + protocolMessage
+        );
+        setWhatsAppLink(
+            "#otherBenefitWhatsapp",
+            "Olá! Gostaria de conversar com a equipe sobre as opções disponíveis." + protocolMessage
+        );
+    }
 
     function generateProtocol() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -65,6 +104,7 @@
     function restart() {
         activeConsultId += 1;
         state = { screen: "start", answers: {}, protocol: generateProtocol() };
+        configureWhatsAppLinks();
         $("#cpf").value = "";
         $("#phone").value = "";
         $("#consent").checked = false;
@@ -79,6 +119,7 @@
             details: "benefit",
             approved: "details",
             "not-approved": "details",
+            "consultation-error": "details",
             "other-benefit": "benefit"
         }[screen] || "start";
     }
@@ -131,6 +172,18 @@
         $("#formError").hidden = true;
     }
 
+    function showNotApproved(reason) {
+        const safeReason = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
+        $("#notApprovedReason").textContent =
+            safeReason || "As condições mudam com frequência. Você pode consultar novamente mais tarde.";
+        go("not-approved");
+    }
+
+    function showConsultationError(message) {
+        $("#consultationErrorMessage").textContent = message;
+        go("consultation-error");
+    }
+
     function showApproved() {
         const benefitNames = {
             age: "Aposentadoria por idade",
@@ -142,8 +195,10 @@
         $("#summary").innerHTML =
             "<li><strong>Benefício:</strong> " + (benefitNames[state.answers.benefit] || "INSS") + "</li>" +
             "<li><strong>Protocolo:</strong> " + state.protocol + "</li>";
-        const message = encodeURIComponent("Olá! Vim pelo site Crédito Safira e quero simular crédito pessoal. Protocolo " + state.protocol);
-        $("#whatsapp").href = "https://wa.me/" + whatsappNumber + "?text=" + message;
+        setWhatsAppLink(
+            "#whatsapp",
+            "Olá! Vim pelo site Crédito Safira e quero simular crédito pessoal. Protocolo " + state.protocol
+        );
         go("approved");
     }
 
@@ -195,8 +250,7 @@
 
             const startData = await startRes.json().catch(() => ({}));
             if (!startRes.ok) {
-                go("details");
-                showError(startData.error || "Não foi possível consultar agora. Tente novamente.");
+                showConsultationError("O serviço está temporariamente indisponível. Tente novamente ou fale com nossa equipe.");
                 return;
             }
 
@@ -205,14 +259,13 @@
                 return;
             }
             if (startData.status === "not-approved") {
-                go("not-approved");
+                showNotApproved(startData.motivoReprova);
                 return;
             }
 
             const propostaId = startData.propostaId;
             if (!propostaId) {
-                go("details");
-                showError("Resposta inesperada do servidor. Tente novamente.");
+                showConsultationError("Não recebemos a confirmação da consulta. Tente novamente ou fale com nossa equipe.");
                 return;
             }
 
@@ -229,19 +282,17 @@
                     return;
                 }
                 if (pollData.status === "not-approved") {
-                    go("not-approved");
+                    showNotApproved(pollData.motivoReprova);
                     return;
                 }
             }
 
             if (runId === activeConsultId) {
-                go("details");
-                showError("A consulta demorou mais que o esperado. Tente novamente em instantes.");
+                showConsultationError("A consulta está demorando mais que o esperado. Tente novamente ou fale com nossa equipe.");
             }
         } catch {
             if (runId === activeConsultId) {
-                go("details");
-                showError("Erro de conexão ao consultar seu CPF. Tente novamente.");
+                showConsultationError("Não conseguimos conectar ao serviço de consulta. Verifique sua conexão, tente novamente ou fale com nossa equipe.");
             }
         }
     }

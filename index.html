@@ -8,6 +8,15 @@
     <title>Crédito pessoal para aposentados e pensionistas do INSS | Crédito Safira</title>
     <meta name="description"
         content="Consulte se você tem crédito pessoal disponível para aposentados e pensionistas do INSS.">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Crédito pessoal para aposentados e pensionistas do INSS | Crédito Safira">
+    <meta property="og:description"
+        content="Consulte se você tem crédito pessoal disponível para aposentados e pensionistas do INSS.">
+    <link rel="apple-touch-icon" sizes="180x180" href="src/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="src/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="src/img/favicon-16x16.png">
+    <link rel="manifest" href="src/img/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +26,8 @@
 <body>
     <header class="header">
         <button class="brand" type="button" data-action="restart" aria-label="Voltar ao início">
-            <span class="brand-mark">S</span>Grupo Safira
+            <span class="brand-mark"><img src="src/img/cropped_circle_image.webp" alt="Logo Safira" width="34"
+                    height="34" decoding="async"></span>Grupo Safira
         </button>
     </header>
 
@@ -122,6 +132,8 @@
                 </label>
                 <button class="button button-primary" type="button" data-action="consult">Consultar minhas
                     condições</button>
+                <a class="button button-secondary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="whatsapp-help">Precisa de ajuda? Fale pelo WhatsApp</a>
             </div>
             <button class="back" type="button" data-action="back">← Voltar</button>
         </section>
@@ -132,14 +144,25 @@
             <p class="description">Leva alguns segundos. Não feche esta tela.</p>
         </section>
 
+        <section class="passo" data-screen="consultation-error" hidden>
+            <div class="step-icon error-icon" data-icon="alert"></div>
+            <h2 class="title">Não foi possível concluir a consulta agora</h2>
+            <p class="description" id="consultationErrorMessage" role="alert"></p>
+            <div class="actions">
+                <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="consultationErrorWhatsapp">Falar com a equipe no WhatsApp</a>
+                <button class="button button-secondary" type="button" data-action="back">Voltar aos dados</button>
+            </div>
+        </section>
+
         <section class="passo" data-screen="approved" hidden>
             <div class="step-icon success-icon" data-icon="check"></div>
             <h2 class="title-finish">Boa notícia! Você foi <em>pré-aprovado</em> para simulação.</h2>
             <p class="description">Fale com nossa equipe pelo WhatsApp para conhecer as condições disponíveis.</p>
             <ul class="summary" id="summary"></ul>
             <div class="actions">
-                <a class="button button-primary" href="https://wa.me/5511999999999" target="_blank" rel="noopener"
-                    id="whatsapp">Falar no WhatsApp →</a>
+                <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="whatsapp">Falar no WhatsApp →</a>
             </div>
             <p class="trust">A pré-aprovação está sujeita à análise e não representa contratação.</p>
             <button class="back" type="button" data-action="back">← Voltar</button>
@@ -147,9 +170,11 @@
 
         <section class="passo" data-screen="not-approved" hidden>
             <h2 class="title">Ainda não encontramos uma oferta para este CPF.</h2>
-            <p class="description">As condições mudam com frequência. Você pode consultar novamente mais tarde.</p>
+            <p class="description" id="notApprovedReason">As condições mudam com frequência. Você pode consultar novamente mais tarde.</p>
             <div class="actions">
-                <button class="button button-primary" type="button" data-action="restart">Nova consulta</button>
+                <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="notApprovedWhatsapp">Falar com a equipe no WhatsApp</a>
+                <button class="button button-secondary" type="button" data-action="restart">Nova consulta</button>
             </div>
         </section>
 
@@ -159,7 +184,9 @@
             <p class="description">O Crédito Safira oferece atendimento somente para aposentados e pensionistas do INSS
                 nesta página.</p>
             <div class="actions">
-                <button class="button button-primary" type="button" data-action="restart">Voltar ao início</button>
+                <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="outInssWhatsapp">Falar com a equipe no WhatsApp</a>
+                <button class="button button-secondary" type="button" data-action="restart">Voltar ao início</button>
             </div>
         </section>
 
@@ -167,6 +194,10 @@
             <div class="step-icon" data-icon="alert"></div>
             <h2 class="title">Seu benefício ainda não tem linha disponível</h2>
             <p class="description">No momento não temos uma linha de crédito para este tipo de benefício.</p>
+            <div class="actions">
+                <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
+                    rel="noopener" id="otherBenefitWhatsapp">Falar com a equipe no WhatsApp</a>
+            </div>
             <button class="back" type="button" data-action="back">← Voltar</button>
         </section>
     </main>
