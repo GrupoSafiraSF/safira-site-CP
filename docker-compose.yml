@@ -1,0 +1,31 @@
+services:
+  safira-site-cp:
+    image: safira-site-cp:latest
+    environment:
+      - PORT=3000
+      - MERCANTIL_CLIENT_ID=${MERCANTIL_CLIENT_ID}
+      - MERCANTIL_CLIENT_SECRET=${MERCANTIL_CLIENT_SECRET}
+      - MERCANTIL_BASE_URL=${MERCANTIL_BASE_URL:-https://apigw.mercantil.com.br/MB.API.CSN.PropostasExternasCP}
+      - MERCANTIL_AUTH_URL=${MERCANTIL_AUTH_URL:-https://apigw.mercantil.com.br/auth/oauth/v2/token}
+      - REQUEST_TIMEOUT_MS=${REQUEST_TIMEOUT_MS:-60000}
+      - WHATSAPP_NUMBER=${WHATSAPP_NUMBER:-5511999999999}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+    networks:
+      - SafiraNet
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: any
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=SafiraNet"
+        - "traefik.http.routers.safira-site-cp.rule=Host(`gruposafiracs.com.br`) || Host(`www.gruposafiracs.com.br`)"
+        - "traefik.http.routers.safira-site-cp.entrypoints=websecure"
+        - "traefik.http.routers.safira-site-cp.tls=true"
+        - "traefik.http.routers.safira-site-cp.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.safira-site-cp.loadbalancer.server.port=3000"
+
+networks:
+  SafiraNet:
+    external: true
