@@ -9,17 +9,29 @@
         alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'
     };
 
-    let state = { screen: "start", answers: {}, protocol: "" };
-    let whatsappNumber = "5511999999999";
+    let state = { screen: "start", answers: {}, protocol: "", desiredAmount: "" };
+    let whatsappNumbers = ["5511999999999"];
+    let whatsappNumber = whatsappNumbers[0];
     let activeConsultId = 0;
+
+    function pickRandomWhatsAppNumber() {
+        if (!whatsappNumbers.length) return "5511999999999";
+        const idx = Math.floor(Math.random() * whatsappNumbers.length);
+        return whatsappNumbers[idx];
+    }
 
     fetch("/api/config")
         .then(res => (res.ok ? res.json() : null))
         .then(data => {
-            if (data && data.whatsappNumber) {
-                whatsappNumber = String(data.whatsappNumber).replace(/\D/g, "");
-                refreshWhatsAppLinks();
+            if (data && Array.isArray(data.whatsappNumbers) && data.whatsappNumbers.length > 0) {
+                whatsappNumbers = data.whatsappNumbers
+                    .map(n => String(n).replace(/\D/g, ""))
+                    .filter(Boolean);
+            } else if (data && data.whatsappNumber) {
+                whatsappNumbers = [String(data.whatsappNumber).replace(/\D/g, "")];
             }
+            whatsappNumber = pickRandomWhatsAppNumber();
+            refreshWhatsAppLinks();
         })
         .catch(() => {});
 
@@ -39,28 +51,42 @@
         });
     }
 
+    const benefitNames = {
+        age: "Aposentadoria por idade",
+        time: "Aposentadoria por tempo de contribuição",
+        invalid: "Aposentadoria por invalidez",
+        pension: "Pensão por morte",
+        bpc: "BPC/LOAS",
+        other: "Outro benefício"
+    };
+
+    function getBenefitLabel() {
+        return benefitNames[state.answers.benefit] || "A definir";
+    }
+
+    function getDesiredAmountLabel() {
+        return state.desiredAmount || "A definir";
+    }
+
+    function buildWhatsAppMessage() {
+        return (
+            "Olá! Vim pelo site do Grupo Safira e quero simular empréstimo para aposentados e pensionistas do INSS.\n" +
+            "Protocolo " + state.protocol + "\n" +
+            "Valor desejado: " + getDesiredAmountLabel() + "\n" +
+            "Benefício: " + getBenefitLabel()
+        );
+    }
+
     function configureWhatsAppLinks() {
-        const protocolMessage = " Protocolo " + state.protocol + ".";
-        setWhatsAppLink(
+        const message = buildWhatsAppMessage();
+        [
             "#whatsapp-help",
-            "Olá! Preciso de ajuda para preencher a consulta no site Crédito Safira." + protocolMessage
-        );
-        setWhatsAppLink(
             "#consultationErrorWhatsapp",
-            "Olá! Tive um problema ao consultar minhas condições no site Crédito Safira." + protocolMessage
-        );
-        setWhatsAppLink(
+            "#whatsapp",
             "#notApprovedWhatsapp",
-            "Olá! Fiz uma consulta no site Crédito Safira e gostaria de orientação." + protocolMessage
-        );
-        setWhatsAppLink(
             "#outInssWhatsapp",
-            "Olá! Recebo outro tipo de benefício e gostaria de saber se há opções." + protocolMessage
-        );
-        setWhatsAppLink(
-            "#otherBenefitWhatsapp",
-            "Olá! Gostaria de conversar com a equipe sobre as opções disponíveis." + protocolMessage
-        );
+            "#otherBenefitWhatsapp"
+        ].forEach(selector => setWhatsAppLink(selector, message));
     }
 
     function generateProtocol() {
@@ -103,10 +129,12 @@
 
     function restart() {
         activeConsultId += 1;
-        state = { screen: "start", answers: {}, protocol: generateProtocol() };
+        whatsappNumber = pickRandomWhatsAppNumber();
+        state = { screen: "start", answers: {}, protocol: generateProtocol(), desiredAmount: "" };
         configureWhatsAppLinks();
         $("#cpf").value = "";
         $("#phone").value = "";
+        document.querySelectorAll(".desired-amount-input").forEach(el => { el.value = ""; });
         $("#consent").checked = false;
         $("#formError").hidden = true;
         go("start");
@@ -172,6 +200,13 @@
         $("#formError").hidden = true;
     }
 
+    function currencyMask(value) {
+        const digits = String(value || "").replace(/\D/g, "").slice(0, 11);
+        if (!digits) return "";
+        const num = Number(digits) / 100;
+        return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
     function showNotApproved(reason) {
         const safeReason = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
         $("#notApprovedReason").textContent =
@@ -185,20 +220,10 @@
     }
 
     function showApproved() {
-        const benefitNames = {
-            age: "Aposentadoria por idade",
-            time: "Aposentadoria por tempo de contribuição",
-            invalid: "Aposentadoria por invalidez",
-            pension: "Pensão por morte",
-            bpc: "BPC/LOAS"
-        };
         $("#summary").innerHTML =
-            "<li><strong>Benefício:</strong> " + (benefitNames[state.answers.benefit] || "INSS") + "</li>" +
+            "<li><strong>Benefício:</strong> " + getBenefitLabel() + "</li>" +
             "<li><strong>Protocolo:</strong> " + state.protocol + "</li>";
-        setWhatsAppLink(
-            "#whatsapp",
-            "Olá! Vim pelo site Crédito Safira e quero simular crédito pessoal. Protocolo " + state.protocol
-        );
+        configureWhatsAppLinks();
         go("approved");
     }
 
@@ -313,6 +338,7 @@
         const question = answer.dataset.answer;
         const option = answer.dataset.option;
         state.answers[question] = option;
+        configureWhatsAppLinks();
 
         if (question === "inss") {
             setTimeout(() => go(option === "yes" ? "benefit" : "out-inss"), 220);
@@ -333,6 +359,14 @@
             event.target.value = phoneMask(event.target.value);
             event.target.classList.remove("invalid");
             clearError();
+        }
+        if (event.target.classList.contains("desired-amount-input")) {
+            const formatted = currencyMask(event.target.value);
+            state.desiredAmount = formatted;
+            document.querySelectorAll(".desired-amount-input").forEach(el => {
+                el.value = formatted;
+            });
+            configureWhatsAppLinks();
         }
     });
 

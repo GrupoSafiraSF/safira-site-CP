@@ -147,8 +147,13 @@
 
         <section class="passo" data-screen="consultation-error" hidden>
             <div class="step-icon error-icon" data-icon="alert"></div>
-            <h2 class="title">Não foi possível concluir a consulta agora</h2>
+            <h2 class="title">Não foi possível fazer a consulta no momento</h2>
             <p class="description" id="consultationErrorMessage" role="alert"></p>
+            <div class="form">
+                <label class="label" for="errorDesiredAmount">Valor do empréstimo (opcional)</label>
+                <input class="input cpf-phone desired-amount-input" id="errorDesiredAmount" type="text"
+                    inputmode="numeric" maxlength="18" placeholder="R$ 0,00" autocomplete="off">
+            </div>
             <div class="actions">
                 <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
                     rel="noopener" id="consultationErrorWhatsapp">Falar com a equipe no WhatsApp</a>
@@ -161,6 +166,11 @@
             <h2 class="title-finish">Boa notícia! Você foi <em>pré-aprovado</em> para simulação.</h2>
             <p class="description">Fale com nossa equipe pelo WhatsApp para conhecer as condições disponíveis.</p>
             <ul class="summary" id="summary"></ul>
+            <div class="form">
+                <label class="label" for="approvedDesiredAmount">Valor do empréstimo (opcional)</label>
+                <input class="input cpf-phone desired-amount-input" id="approvedDesiredAmount" type="text"
+                    inputmode="numeric" maxlength="18" placeholder="R$ 0,00" autocomplete="off">
+            </div>
             <div class="actions">
                 <a class="button button-primary whatsapp-link" href="https://wa.me/5511999999999" target="_blank"
                     rel="noopener" id="whatsapp">Falar no WhatsApp →</a>

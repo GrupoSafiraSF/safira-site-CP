@@ -8,7 +8,8 @@ services:
       - MERCANTIL_BASE_URL=${MERCANTIL_BASE_URL:-https://apigw.mercantil.com.br/MB.API.CSN.PropostasExternasCP}
       - MERCANTIL_AUTH_URL=${MERCANTIL_AUTH_URL:-https://apigw.mercantil.com.br/auth/oauth/v2/token}
       - REQUEST_TIMEOUT_MS=${REQUEST_TIMEOUT_MS:-60000}
-      - WHATSAPP_NUMBER=${WHATSAPP_NUMBER:-5511999999999}
+      - WHATSAPP_NUMBERS=${WHATSAPP_NUMBERS:-5511999999999}
+      - WHATSAPP_NUMBER=${WHATSAPP_NUMBER:-}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
     networks:
       - SafiraNet

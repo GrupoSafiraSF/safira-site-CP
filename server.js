@@ -50,6 +50,7 @@ function createApp({ client = new MercantilClient(), store = new ConsultationSto
 
   app.get("/api/config", (_req, res) => {
     res.json({
+      whatsappNumbers: config.whatsappNumbers,
       whatsappNumber: config.whatsappNumber,
     });
   });
