@@ -10,6 +10,17 @@
     };
 
     let state = { screen: "start", answers: {}, protocol: "" };
+    let whatsappNumber = "5511999999999";
+    let activeConsultId = 0;
+
+    fetch("/api/config")
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+            if (data && data.whatsappNumber) {
+                whatsappNumber = String(data.whatsappNumber).replace(/\D/g, "");
+            }
+        })
+        .catch(() => {});
 
     function $(selector) { return document.querySelector(selector); }
 
@@ -52,6 +63,7 @@
     }
 
     function restart() {
+        activeConsultId += 1;
         state = { screen: "start", answers: {}, protocol: generateProtocol() };
         $("#cpf").value = "";
         $("#phone").value = "";
@@ -79,12 +91,23 @@
             .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4");
     }
 
+    function extractPhoneDigits(value) {
+        const raw = String(value || "").trim();
+        const withoutPrefix = raw.startsWith("+55") ? raw.slice(3) : raw;
+        let digits = withoutPrefix.replace(/\D/g, "");
+        if (!raw.startsWith("+55") && digits.length > 11 && digits.startsWith("55")) {
+            digits = digits.slice(2);
+        }
+        return digits.slice(0, 11);
+    }
+
     function phoneMask(value) {
-        const digits = value.replace(/\D/g, "").slice(0, 11);
-        if (digits.length <= 2) return digits;
-        if (digits.length <= 6) return "(" + digits.slice(0, 2) + ") " + digits.slice(2);
-        if (digits.length <= 10) return "(" + digits.slice(0, 2) + ") " + digits.slice(2, 6) + "-" + digits.slice(6);
-        return "(" + digits.slice(0, 2) + ") " + digits.slice(2, 7) + "-" + digits.slice(7);
+        const digits = extractPhoneDigits(value);
+        if (digits.length === 0) return "";
+        if (digits.length <= 2) return "+55 (" + digits;
+        if (digits.length <= 6) return "+55 (" + digits.slice(0, 2) + ") " + digits.slice(2);
+        if (digits.length <= 10) return "+55 (" + digits.slice(0, 2) + ") " + digits.slice(2, 6) + "-" + digits.slice(6);
+        return "+55 (" + digits.slice(0, 2) + ") " + digits.slice(2, 7) + "-" + digits.slice(7);
     }
 
     function validCpf(value) {
@@ -108,9 +131,29 @@
         $("#formError").hidden = true;
     }
 
-    function consult() {
+    function showApproved() {
+        const benefitNames = {
+            age: "Aposentadoria por idade",
+            time: "Aposentadoria por tempo de contribuição",
+            invalid: "Aposentadoria por invalidez",
+            pension: "Pensão por morte",
+            bpc: "BPC/LOAS"
+        };
+        $("#summary").innerHTML =
+            "<li><strong>Benefício:</strong> " + (benefitNames[state.answers.benefit] || "INSS") + "</li>" +
+            "<li><strong>Protocolo:</strong> " + state.protocol + "</li>";
+        const message = encodeURIComponent("Olá! Vim pelo site Crédito Safira e quero simular crédito pessoal. Protocolo " + state.protocol);
+        $("#whatsapp").href = "https://wa.me/" + whatsappNumber + "?text=" + message;
+        go("approved");
+    }
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function consult() {
         const cpf = $("#cpf").value;
-        const phone = $("#phone").value.replace(/\D/g, "");
+        const phone = extractPhoneDigits($("#phone").value);
         if (!validCpf(cpf)) {
             showError("Esse CPF não é válido. Confira os números e tente de novo.");
             $("#cpf").classList.add("invalid");
@@ -131,27 +174,76 @@
         $("#cpf").classList.remove("invalid");
         $("#phone").classList.remove("invalid");
         clearError();
+
+        const runId = ++activeConsultId;
         go("loading");
-        setTimeout(function () {
-            const notApproved = /(\d)\1{10}/.test(phone) || $("#cpf").value.replace(/\D/g, "").startsWith("000");
-            if (notApproved) {
-                go("not-approved");
-            } else {
-                const benefitNames = {
-                    age: "Aposentadoria por idade",
-                    time: "Aposentadoria por tempo de contribuição",
-                    invalid: "Aposentadoria por invalidez",
-                    pension: "Pensão por morte",
-                    bpc: "BPC/LOAS"
-                };
-                $("#summary").innerHTML =
-                    "<li><strong>Benefício:</strong> " + (benefitNames[state.answers.benefit] || "INSS") + "</li>" +
-                    "<li><strong>Protocolo:</strong> " + state.protocol + "</li>";
-                const message = encodeURIComponent("Olá! Vim pelo site Crédito Safira e quero simular crédito pessoal. Protocolo " + state.protocol);
-                $("#whatsapp").href = "https://wa.me/5511999999999?text=" + message;
-                go("approved");
+
+        try {
+            const startRes = await fetch("/api/consultas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    cpf: cpf.replace(/\D/g, ""),
+                    ddd: phone.slice(0, 2),
+                    numeroCelular: phone.slice(2),
+                    benefit: state.answers.benefit || "INSS",
+                    protocol: state.protocol
+                })
+            });
+
+            if (runId !== activeConsultId) return;
+
+            const startData = await startRes.json().catch(() => ({}));
+            if (!startRes.ok) {
+                go("details");
+                showError(startData.error || "Não foi possível consultar agora. Tente novamente.");
+                return;
             }
-        }, 1800);
+
+            if (startData.status === "approved") {
+                showApproved();
+                return;
+            }
+            if (startData.status === "not-approved") {
+                go("not-approved");
+                return;
+            }
+
+            const propostaId = startData.propostaId;
+            if (!propostaId) {
+                go("details");
+                showError("Resposta inesperada do servidor. Tente novamente.");
+                return;
+            }
+
+            for (let attempt = 0; attempt < 30; attempt += 1) {
+                await sleep(2000);
+                if (runId !== activeConsultId || state.screen !== "loading") return;
+
+                const pollRes = await fetch("/api/consultas/" + encodeURIComponent(propostaId));
+                if (!pollRes.ok) continue;
+
+                const pollData = await pollRes.json().catch(() => ({}));
+                if (pollData.status === "approved") {
+                    showApproved();
+                    return;
+                }
+                if (pollData.status === "not-approved") {
+                    go("not-approved");
+                    return;
+                }
+            }
+
+            if (runId === activeConsultId) {
+                go("details");
+                showError("A consulta demorou mais que o esperado. Tente novamente em instantes.");
+            }
+        } catch {
+            if (runId === activeConsultId) {
+                go("details");
+                showError("Erro de conexão ao consultar seu CPF. Tente novamente.");
+            }
+        }
     }
 
     document.addEventListener("click", function (event) {
