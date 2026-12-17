@@ -1,0 +1,86 @@
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg: #111827;
+        --surface: #1b2638;
+        --text: #f3f5f8;
+        --muted: #c4cede;
+        --green: #a9c2ff;
+        --green-dark: #c5d5ff;
+        --green-soft: #26374b;
+        --purple: #83d6d1;
+        --border: #3b4a60;
+        --error: #ff9a9a;
+        --amber: #f3d28a;
+    }
+
+    :focus-visible {
+        outline-color: var(--purple);
+    }
+
+    .header {
+        background: #151f32;
+        border-bottom-color: var(--border);
+    }
+
+    .brand-mark {
+        background: var(--purple);
+        color: #0a1126;
+    }
+
+    .dot {
+        background: #53647b;
+    }
+
+    .success-icon {
+        color: #83d6a5;
+    }
+
+    .error-icon {
+        background: #292536;
+    }
+
+    .button-primary {
+        background: #2c477f;
+        color: #ffffff;
+    }
+
+    .button-primary:hover {
+        background: #3b588f;
+    }
+
+    .button-secondary {
+        border-color: var(--purple);
+    }
+
+    .card.muted,
+    summary {
+        background: #222f43;
+    }
+
+    .input {
+        border-color: var(--purple);
+    }
+
+    .input::placeholder {
+        color: #aeb9ca;
+    }
+
+    .input:focus {
+        outline-color: rgb(131 214 209 / 28%);
+    }
+
+    .spinner {
+        border-color: #35445a;
+        border-top-color: var(--purple);
+    }
+
+    .summary {
+        border-color: var(--purple);
+    }
+
+    .warning {
+        border-color: var(--purple);
+        background: #1d3940;
+    }
+}
